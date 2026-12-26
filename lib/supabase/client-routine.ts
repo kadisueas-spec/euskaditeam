@@ -19,6 +19,9 @@ export type MyRoutineExercise = {
   // GIF animado de ExerciseDB copiado al bucket "exercise-gifs" (oct-2026).
   // En Entrenar tiene prioridad sobre el video de YouTube.
   gifUrl: string | null;
+  // Video propio MP4 en el bucket "exercise-videos" (dic-2026). Tiene
+  // prioridad sobre el GIF y el video de YouTube.
+  videoFileUrl: string | null;
   order: number;
   sets: number;
   repsMin: number | null;
@@ -93,6 +96,7 @@ type MyActiveRoutineRow = {
         name: string;
         video_url: string | null;
         gif_url: string | null;
+        video_file_url: string | null;
         tracking_type: string | null;
         per_side: boolean | null;
         assistance_unit: string | null;
@@ -122,7 +126,7 @@ export async function getMyActiveRoutine(): Promise<MyRoutine | null> {
            id, exercise_id, order_index, sets, reps_min, reps_max,
            rir_target, rest_seconds, coach_notes, warmup_type, warmup_fixed_weight_kg, weight_increment,
            seconds_min, seconds_max, minutes_target, intensity_target,
-           exercises ( name, video_url, gif_url, ${TRACKING_COLUMNS} )
+           exercises ( name, video_url, gif_url, video_file_url, ${TRACKING_COLUMNS} )
          )
        )`
     )
@@ -159,6 +163,7 @@ export async function getMyActiveRoutine(): Promise<MyRoutine | null> {
           exerciseName: re.exercises?.name ?? "Ejercicio",
           videoId: re.exercises?.video_url ?? null,
           gifUrl: re.exercises?.gif_url ?? null,
+          videoFileUrl: re.exercises?.video_file_url ?? null,
           order: re.order_index,
           sets: re.sets,
           repsMin: re.reps_min,

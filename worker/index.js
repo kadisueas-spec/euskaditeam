@@ -46,6 +46,18 @@ const serwist = new Serwist({
         !url.pathname.startsWith("/client/log-workout"),
       handler: new NetworkOnly(),
     },
+    // Videos propios de los ejercicios (dic-2026, bucket "exercise-videos"
+    // de Supabase Storage): directo a la red, sin cache. Sin esta regla caen
+    // en el catch-all "cross-origin" de defaultCache (NetworkFirst), que
+    // guardaría respuestas opacas de varios MB y las devolvería a pedidos con
+    // Range — Safari no reproduce un video servido así. Sin conexión el
+    // video falla y ExerciseDemo cae al GIF.
+    {
+      matcher: ({ url }) =>
+        url.origin !== self.origin &&
+        url.pathname.startsWith("/storage/v1/object/public/exercise-videos/"),
+      handler: new NetworkOnly(),
+    },
     ...defaultCache,
   ],
 });
