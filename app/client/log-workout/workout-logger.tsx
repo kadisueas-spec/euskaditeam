@@ -1312,6 +1312,7 @@ export function WorkoutLogger({
 
       <ExerciseDemo
         key={exercise.id}
+        videoFileUrl={exercise.videoFileUrl}
         gifUrl={exercise.gifUrl}
         videoId={exercise.videoId}
         exerciseName={exercise.exerciseName}

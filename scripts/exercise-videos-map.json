@@ -1,0 +1,14 @@
+{
+  "tanda-1": {
+    "carpeta": "C:/Users/Luis/Desktop/videos-tanda-1",
+    "videos": [
+      { "archivo": "peso-muerto-rumano-con-barra_1.mp4",       "ejercicios": ["2ddd080d-845f-4448-addd-9971d3f1e27c"] },
+      { "archivo": "prensa-de-piernas-45_1.mp4",               "ejercicios": ["472b6c12-1de9-4ba9-b6c4-59de6feca1ab"] },
+      { "archivo": "curl-femoral-sentado-en-maquina_1.mp4",    "ejercicios": ["be88b478-b44e-4fab-b385-155c989a0a8f"] },
+      { "archivo": "curl-femoral-tumbado-en-maquina_1.mp4",    "ejercicios": ["1571cfd6-02d5-4872-9215-3837351ae92e"] },
+      { "archivo": "extension-de-cuadriceps-en-maquina_1.mp4", "ejercicios": ["80bdf678-01b2-470f-9a59-1e87f0c4be41", "5e584c37-e5aa-4c5e-a4d0-3dd514ebe53e"] },
+      { "archivo": "abduccion-de-cadera-en-maquina_1.mp4",     "ejercicios": ["ea78a54f-ec5e-4c7f-9538-947a8ed2368b", "7a34de0c-6035-4908-a620-00d55b45a8bd"] },
+      { "archivo": "aduccion-de-cadera-en-maquina_1.mp4",      "ejercicios": ["df7b7f6c-068b-4b8f-80bc-2019b54b144c"] }
+    ]
+  }
+}

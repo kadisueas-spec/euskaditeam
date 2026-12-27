@@ -116,7 +116,7 @@ export default async function MyRoutinePage() {
                       </div>
                     </div>
                     <div className="mt-2">
-                      <ExerciseDemo gifUrl={ex.gifUrl} videoId={ex.videoId} exerciseName={ex.exerciseName} />
+                      <ExerciseDemo videoFileUrl={ex.videoFileUrl} gifUrl={ex.gifUrl} videoId={ex.videoId} exerciseName={ex.exerciseName} />
                     </div>
                     {ex.coachNotes && (
                       <div className="mt-2 flex items-start gap-2 rounded-lg bg-[#e8001c]/10 p-2">

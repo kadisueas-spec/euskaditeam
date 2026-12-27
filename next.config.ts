@@ -31,6 +31,8 @@ const CSP_DIRECTIVES = [
   `script-src 'self' 'unsafe-inline' 'unsafe-eval'`,
   `style-src 'self' 'unsafe-inline'`,
   `img-src 'self' data: blob: https://img.youtube.com ${SUPABASE_ORIGIN}`,
+  // Videos propios de los ejercicios (dic-2026), bucket "exercise-videos".
+  `media-src 'self' ${SUPABASE_ORIGIN}`,
   `font-src 'self' data:`,
   `connect-src 'self' ${SUPABASE_ORIGIN} ${SUPABASE_WS_ORIGIN}`,
   `frame-src https://www.youtube.com https://www.youtube-nocookie.com`,

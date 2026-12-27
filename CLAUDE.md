@@ -1381,6 +1381,33 @@ momento, no una galería genérica.
       extraída de `push-permission-prompt.tsx`, la usa también el aviso del
       Dashboard).
 
+74. Videos propios por ejercicio (dic-2026, migración
+    `20261226_exercise_video_file.sql`: `exercises.video_file_url` + bucket
+    público `exercise-videos`, solo `video/mp4`, 10 MB, sin policies de
+    escritura — solo el service role sube). MP4 H.264 720p sin audio.
+    - Prioridad en Entrenar y Mi Rutina: video propio → GIF → YouTube → nada
+      (`pickDemoSource`, `lib/utils/exercise-demo.ts`). Si el video falla o no
+      hay conexión, cae al GIF.
+    - `components/client/exercise-video-file.tsx`: misma caja que el GIF (220
+      px, ancho completo, `object-contain`, fondo negro), autoplay + loop +
+      muted + playsInline, `preload="metadata"`, se monta recién al entrar en
+      pantalla y se pausa fuera de ella. Sin controles nativos: toda la caja
+      es un <button> ("Pausar video"/"Reproducir video") que pausa/reanuda;
+      pausado muestra el play centrado (`video-play-badge.tsx`, forma del
+      play de YouTube en rojo de marca). La pausa del alumno se respeta al
+      salir y volver a pantalla. Con `prefers-reduced-motion` (o autoplay
+      bloqueado) arranca pausado con el play visible.
+    - CSP: `media-src` con el dominio de Supabase. Service worker: NetworkOnly
+      para `exercise-videos` (sin cache; el catch-all cross-origin guardaba
+      respuestas opacas que Safari no reproduce con Range).
+    - Subida desde la PC del coach: `scripts/upload-exercise-videos.mjs
+      --tanda <nombre> [--subir]` (ensayo por defecto), mapeo por ID en
+      `scripts/exercise-videos-map.json` (una entrada por tanda, con su
+      carpeta). Valida existencia, firma `ftyp` y 5 MB antes de subir nada;
+      ruta `<exercise_id>.mp4`, upsert, URL con `?v=<huella>` para no quedar
+      en caché; si el ejercicio ya tiene ese video lo saltea. Credenciales
+      solo por variables de entorno.
+
 ## Convenciones de código
 - Siempre usar TypeScript estricto (no `any`)
 - Server Components por defecto, Client Components solo cuando necesario (`'use client'`)
