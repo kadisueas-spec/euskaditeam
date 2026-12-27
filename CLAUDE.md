@@ -1391,8 +1391,12 @@ momento, no una galería genérica.
     - `components/client/exercise-video-file.tsx`: misma caja que el GIF (220
       px, ancho completo, `object-contain`, fondo negro), autoplay + loop +
       muted + playsInline, `preload="metadata"`, se monta recién al entrar en
-      pantalla y se pausa fuera de ella. Con `prefers-reduced-motion` (o si el
-      navegador bloquea el autoplay) no arranca solo y muestra controles.
+      pantalla y se pausa fuera de ella. Sin controles nativos: toda la caja
+      es un <button> ("Pausar video"/"Reproducir video") que pausa/reanuda;
+      pausado muestra el play centrado (`video-play-badge.tsx`, forma del
+      play de YouTube en rojo de marca). La pausa del alumno se respeta al
+      salir y volver a pantalla. Con `prefers-reduced-motion` (o autoplay
+      bloqueado) arranca pausado con el play visible.
     - CSP: `media-src` con el dominio de Supabase. Service worker: NetworkOnly
       para `exercise-videos` (sin cache; el catch-all cross-origin guardaba
       respuestas opacas que Safari no reproduce con Range).

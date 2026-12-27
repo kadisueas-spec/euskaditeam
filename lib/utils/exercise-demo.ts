@@ -25,3 +25,16 @@ export function pickDemoSource(media: DemoMedia, failed: DemoFailures): DemoSour
   if (media.videoId) return "youtube";
   return null;
 }
+
+// Si el video propio tiene que estar reproduciéndose (sin contar si está en
+// pantalla). Una decisión del alumno (pausó o reanudó a mano) manda siempre;
+// si no tocó nada, se reproduce salvo prefers-reduced-motion o autoplay
+// bloqueado por el navegador — en esos casos arranca pausado con el play.
+export function videoWantsToPlay(state: {
+  userPaused: boolean | null;
+  reducedMotion: boolean;
+  autoplayBlocked: boolean;
+}): boolean {
+  if (state.userPaused !== null) return !state.userPaused;
+  return !state.reducedMotion && !state.autoplayBlocked;
+}

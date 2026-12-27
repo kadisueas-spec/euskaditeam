@@ -1,22 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { MouseEvent } from "react";
+import { VideoPlayBadge } from "@/components/client/video-play-badge";
+import { videoWantsToPlay } from "@/lib/utils/exercise-demo";
 
 // Video propio del ejercicio (dic-2026): MP4 720p sin audio del bucket
-// público "exercise-videos". Se comporta como un GIF — automático, en bucle,
-// silenciado — dentro de la misma caja que el GIF (220 px de alto, ancho
-// completo, sin recortar).
+// público "exercise-videos". Compartido por Entrenar y Mi Rutina (vía
+// ExerciseDemo). Misma caja que el GIF (220 px de alto, ancho completo, sin
+// recortar).
 //
+// - Arranca solo, en bucle y silenciado. Mientras se reproduce no hay ningún
+//   botón a la vista; tocar el video lo pausa y aparece el play centrado;
+//   tocarlo de nuevo lo reanuda. Toda el área es un <button> (Enter/espacio
+//   funcionan solos) con aria-label "Pausar video" / "Reproducir video".
+// - Una pausa del alumno se respeta siempre: salir y volver a entrar en
+//   pantalla no lo reanuda.
 // - Carga diferida: el <video> recién se monta cuando la caja entra en
-//   pantalla (Mi Rutina lista muchos ejercicios; no se baja ninguno que el
-//   alumno no vea). Fuera de pantalla se pausa.
-// - preload="metadata" + "#t=0.001": Safari iOS no muestra ningún cuadro con
-//   preload metadata si no se le pide un instante; así se ve el primer cuadro
-//   aunque no arranque solo.
-// - prefers-reduced-motion: no arranca solo; se muestran los controles para
-//   reproducirlo a mano.
-// - Si el navegador bloquea el autoplay (iOS en modo ahorro de energía), se
-//   muestran los controles en vez de dejar una caja quieta sin explicación.
+//   pantalla y se pausa al salir (sin pisar la pausa del alumno).
+// - prefers-reduced-motion: arranca pausado, con el play visible.
+// - Si el navegador bloquea el autoplay (iOS en modo ahorro de energía),
+//   queda pausado con el play visible; el toque lo arranca.
+// - preload="metadata". Sin el truco "#t=0.001" a propósito: algún WebKit lo
+//   manda como parte del nombre del archivo (404) y cae al GIF. Contra: con
+//   movimiento reducido la caja puede verse negra, con el play, hasta tocarla.
 // - Sin conexión o si el archivo falla → onFail, y ExerciseDemo cae al GIF.
 //   El service worker no cachea estos videos (worker/index.js, NetworkOnly).
 
@@ -51,6 +58,9 @@ export function ExerciseVideoFile({
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activated, setActivated] = useState(false);
   const [inView, setInView] = useState(false);
+  // null = el alumno todavía no tocó el video (manda la preferencia del
+  // sistema); true/false = lo pausó / lo reanudó a mano.
+  const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const onFailRef = useRef(onFail);
@@ -59,9 +69,10 @@ export function ExerciseVideoFile({
     onFailRef.current = onFail;
   }, [onFail]);
 
-  // Visibilidad: activa el video la primera vez que se ve y lo pausa/reanuda
-  // según esté en pantalla. Sin conexión al momento de activarse, cae al GIF
-  // directamente sin intentar la descarga.
+  const wantsToPlay = videoWantsToPlay({ userPaused, reducedMotion, autoplayBlocked });
+
+  // Visibilidad: activa el video la primera vez que se ve y avisa si está en
+  // pantalla. Sin conexión al activarse, cae al GIF sin intentar la descarga.
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
@@ -82,16 +93,15 @@ export function ExerciseVideoFile({
     return () => observer.disconnect();
   }, []);
 
-  const showControls = reducedMotion || autoplayBlocked;
-
-  // Reproducir / pausar. muted se fuerza como propiedad: React no siempre
-  // escribe el atributo, y sin él iOS no permite el autoplay.
+  // Reproducir / pausar según visibilidad e intención. muted se fuerza como
+  // propiedad: React no siempre escribe el atributo, y sin él iOS no permite
+  // el autoplay.
   useEffect(() => {
     const video = videoRef.current;
     if (!activated || !video) return;
     video.muted = true;
     video.defaultMuted = true;
-    if (reducedMotion || !inView) {
+    if (!inView || !wantsToPlay) {
       video.pause();
       return;
     }
@@ -102,28 +112,56 @@ export function ExerciseVideoFile({
         setAutoplayBlocked(true);
       }
     });
-  }, [activated, inView, reducedMotion]);
+  }, [activated, inView, wantsToPlay]);
+
+  function handleToggle(event: MouseEvent<HTMLButtonElement>) {
+    // El toque es solo del video: no abre/cierra tarjetas ni navega.
+    event.preventDefault();
+    event.stopPropagation();
+    const video = videoRef.current;
+    if (wantsToPlay) {
+      setUserPaused(true);
+      video?.pause();
+      return;
+    }
+    setUserPaused(false);
+    setAutoplayBlocked(false);
+    // play() dentro del mismo toque: iOS lo exige si había bloqueado el
+    // autoplay.
+    video?.play().catch(() => {});
+  }
 
   return (
     <div
       ref={boxRef}
-      className="flex h-[220px] w-full items-center justify-center overflow-hidden rounded-lg bg-black"
+      className="relative flex h-[220px] w-full items-center justify-center overflow-hidden rounded-lg bg-black"
     >
       {activated && (
-        <video
-          ref={videoRef}
-          src={`${src}#t=0.001`}
-          preload="metadata"
-          muted
-          loop
-          playsInline
-          disablePictureInPicture
-          controls={showControls}
-          controlsList="nodownload noremoteplayback"
-          aria-label={`Demostración: ${exerciseName}`}
-          className="h-full w-full object-contain"
-          onError={() => onFailRef.current()}
-        />
+        <>
+          <video
+            ref={videoRef}
+            src={src}
+            preload="metadata"
+            muted
+            loop
+            playsInline
+            disablePictureInPicture
+            aria-label={`Demostración: ${exerciseName}`}
+            className="pointer-events-none h-full w-full object-contain"
+            onError={() => onFailRef.current()}
+          />
+          {/* touch-manipulation: deja pasar el desplazamiento de la página
+              (un arrastre no es un toque, no pausa) y saca la demora del
+              doble toque. */}
+          <button
+            type="button"
+            onClick={handleToggle}
+            aria-label={wantsToPlay ? "Pausar video" : "Reproducir video"}
+            className="absolute inset-0 flex touch-manipulation items-center justify-center rounded-lg outline-none select-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-inset"
+          >
+            {!wantsToPlay && <VideoPlayBadge />}
+          </button>
+        </>
       )}
     </div>
   );
