@@ -10,5 +10,27 @@
       { "archivo": "abduccion-de-cadera-en-maquina_1.mp4",     "ejercicios": ["ea78a54f-ec5e-4c7f-9538-947a8ed2368b", "7a34de0c-6035-4908-a620-00d55b45a8bd"] },
       { "archivo": "aduccion-de-cadera-en-maquina_1.mp4",      "ejercicios": ["df7b7f6c-068b-4b8f-80bc-2019b54b144c"] }
     ]
+  },
+  "tanda-2": {
+    "carpeta": "C:/Users/Luis/Desktop/videos-tanda-2",
+    "videos": [
+      { "archivo": "elevaciones-laterales-con-mancuernas.mp4", "ejercicios": ["e7df36e6-78ec-430a-842a-8313f24ed73f", "3e95c25b-404b-469c-b980-502857e88c7b"] },
+      { "archivo": "curl-martillo-con-mancuernas.mp4",         "ejercicios": ["bede981e-049e-45a9-a4d4-1e2f1ffc9af0", "b539d1fb-718b-4cc1-aaac-0503eb6f44be"] },
+      { "archivo": "press-frances-con-mancuernas.mp4",         "ejercicios": ["217b447e-b3ef-451d-865e-66f9b5ea8f9a"] },
+      { "archivo": "curl-predicador-en-maquina.mp4",           "ejercicios": ["952dd055-a288-4338-853d-d8064b46657e"] },
+      { "archivo": "extension-de-triceps-en-polea-alta.mp4",   "ejercicios": ["1fe0019c-9e7a-4bc0-b6cb-06c06ddf768d", "66db4979-87f8-4239-8562-6cebf7195b64"] },
+      { "archivo": "curl-de-biceps-en-polea.mp4",              "ejercicios": ["fc00446b-cb57-4e4c-b957-4f13ad97091b"] },
+      { "archivo": "elevaciones-laterales-en-polea.mp4",       "ejercicios": ["d63966ba-6ab9-44e1-ab06-757a2cff1fe0", "b1afbcaf-a7ee-4db3-a021-876f034b43f7"] },
+      { "archivo": "elevaciones-laterales-en-y-en-polea.mp4",  "ejercicios": ["08baf3a9-3ab9-4957-9a5d-96521091ba76"] },
+      { "archivo": "cruce-de-poleas.mp4",                      "ejercicios": ["b40ff5f0-152e-4b21-acdf-4bce1ee322d9", "7144e843-f12f-4730-8525-381d4515d2cd"] },
+      { "archivo": "curl-bayesian.mp4",                        "ejercicios": ["bb5befd9-e6e9-4888-9688-fc6c9c98bf68"] },
+      { "archivo": "patada-en-polea.mp4",                      "ejercicios": ["d48ecbf8-557b-4048-af36-59873ea23b51"] },
+      { "archivo": "patada-lateral-en-polea.mp4",              "ejercicios": ["01445f11-747d-4e7f-a258-e529136df861"] },
+      { "archivo": "patada-diagonal-en-polea.mp4",             "ejercicios": ["55adea44-eaf1-4914-a84d-c2a86fc50fea"] },
+      { "archivo": "sentadilla-bulgara-con-mancuerna.mp4",     "ejercicios": ["de17afae-5b1c-4710-9624-f7c5701fa698"] },
+      { "archivo": "step-up-con-mancuerna.mp4",                "ejercicios": ["e16f6fc3-7c2b-4f3f-bc37-7ca972ae3273", "239a511d-03fb-45ed-a7ac-f43d72cd679c"] },
+      { "archivo": "hip-thrust.mp4",                           "ejercicios": ["4f8146b8-3b12-414f-b607-1ee5e5dae1bb", "8a1bbd1b-9a8b-484e-9dc6-e3c5a4636f12"] },
+      { "archivo": "sentadilla-hack.mp4",                      "ejercicios": ["3c0ed208-440e-45c6-9c31-df67e6fac7f8"] }
+    ]
   }
 }
