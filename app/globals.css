@@ -364,6 +364,13 @@
 @utility animate-record-banner-out {
   animation: record-banner-out 0.25s ease-in both;
 }
+/* Tarjetas del profe (dic-2026): entra con escala y el resplandor del color
+   de acento (--coach-accent, "r, g, b") pulsa una vez. */
+@utility animate-coach-card-in {
+  animation:
+    coach-card-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both,
+    coach-card-glow 1.1s ease-out 0.2s 1 both;
+}
 /* Celebración semanal (jul-2026): mismo confeti que la celebración de
    sesión (@keyframes confetti-fall), pero más abundante (más piezas
    renderizadas, ver weekly-celebration.tsx) y de mayor duración. */
@@ -512,6 +519,29 @@
   }
 }
 
+@keyframes coach-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes coach-card-glow {
+  0% {
+    box-shadow: 0 0 32px rgba(var(--coach-accent), 0.25);
+  }
+  40% {
+    box-shadow: 0 0 56px rgba(var(--coach-accent), 0.6);
+  }
+  100% {
+    box-shadow: 0 0 32px rgba(var(--coach-accent), 0.25);
+  }
+}
+
 @keyframes record-banner-out {
   from {
     opacity: 1;
@@ -605,6 +635,7 @@
   .animate-confetti-fall,
   .animate-record-banner-in,
   .animate-record-banner-out,
+  .animate-coach-card-in,
   .animate-confetti-fall-slow,
   .scroll-reveal-visible,
   .animate-fade-in-up,

@@ -1438,6 +1438,15 @@ momento, no una galería genérica.
       la policy "Client can update own stripe fields" deja al alumno
       actualizar cualquier columna de su fila, por eso el trigger
       `guard_coach_card_level` rechaza el cambio si no lo hace su coach.
+    - Diseño (migración `20261227b_coach_phrase_titles.sql`:
+      `coach_phrases.title`, nullable, máx. 60): título grande (Bebas) en el
+      color de acento + texto debajo; sin título, solo el texto. Emoji y
+      acento por situación en `lib/constants/coach-card-style.ts` (🔥 y ⚡
+      rojo de marca, 🚀 verde, 💪 azul; texto del botón oscuro sobre verde y
+      azul por contraste). Degradado y resplandor del acento vía la variable
+      CSS `--coach-accent`; entra con escala y el resplandor pulsa una vez
+      (`animate-coach-card-in`, apagada con reduced-motion). Si falta la
+      columna `title`, la lectura reintenta sin ella.
     - Pendiente: frases de apoyo (menos reps), variantes suave/intenso y
       editor de frases en el panel.
 

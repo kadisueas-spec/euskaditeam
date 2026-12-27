@@ -14,14 +14,14 @@ import {
 } from "@/lib/utils/coach-cards";
 
 const phrases: CoachPhrase[] = [
-  { id: "w1", situation: "first_set_workout", level: "normal", text: "Primera de hoy" },
-  { id: "e1", situation: "first_set_exercise", level: "normal", text: "Primera del ejercicio A" },
-  { id: "e2", situation: "first_set_exercise", level: "normal", text: "Primera del ejercicio B" },
-  { id: "e3", situation: "first_set_exercise", level: "intense", text: "Primera intensa" },
-  { id: "a1", situation: "reps_above_max", level: "normal", text: "Subileee" },
-  { id: "a2", situation: "reps_above_max", level: "normal", text: "Subile más" },
-  { id: "a3", situation: "reps_above_max", level: "normal", text: "Subile todo" },
-  { id: "a4", situation: "reps_above_max", level: "normal", text: "Subile otra" },
+  { id: "w1", situation: "first_set_workout", level: "normal", title: "Reventá tus límites", text: "Primera de hoy" },
+  { id: "e1", situation: "first_set_exercise", level: "normal", title: "Rompela", text: "Primera del ejercicio A" },
+  { id: "e2", situation: "first_set_exercise", level: "normal", title: null, text: "Primera del ejercicio B" },
+  { id: "e3", situation: "first_set_exercise", level: "intense", title: null, text: "Primera intensa" },
+  { id: "a1", situation: "reps_above_max", level: "normal", title: "Subileee", text: "No te limites" },
+  { id: "a2", situation: "reps_above_max", level: "normal", title: null, text: "Subile más" },
+  { id: "a3", situation: "reps_above_max", level: "normal", title: null, text: "Subile todo" },
+  { id: "a4", situation: "reps_above_max", level: "normal", title: null, text: "Subile otra" },
 ];
 
 const before = (over: Partial<Extract<CoachCardInput, { moment: "before" }>> = {}): CoachCardInput => ({
@@ -154,5 +154,39 @@ test("toCoachPhrases: descarta situaciones, niveles o textos inválidos", () => 
     { id: "3", situation: "reps_above_max", level: "off", text: "x" },
     { id: "4", situation: "reps_above_max", level: "soft", text: "   " },
   ]);
-  assert.deepEqual(out, [{ id: "1", situation: "reps_above_max", level: "normal", text: "Dale" }]);
+  assert.deepEqual(out, [{ id: "1", situation: "reps_above_max", level: "normal", title: null, text: "Dale" }]);
+});
+
+test("toCoachPhrases: título recortado, vacío o ausente → null, tope de 60", () => {
+  const base = { situation: "reps_above_max", level: "normal", text: "Ese peso no es nada" };
+  const out = toCoachPhrases([
+    { id: "1", ...base, title: "  Subileee  " },
+    { id: "2", ...base, title: "   " },
+    { id: "3", ...base, title: null },
+    { id: "4", ...base },
+    { id: "5", ...base, title: "x".repeat(80) },
+  ]);
+  assert.deepEqual(
+    out.map((p) => p.title),
+    ["Subileee", null, null, null, "x".repeat(60)]
+  );
+});
+
+test("pickCoachCard: devuelve el título de la frase elegida", () => {
+  const pick = pickCoachCard({ input: before(), level: "normal", phrases, state: EMPTY_COACH_CARDS_STATE, random: first });
+  assert.equal(pick?.phrase.title, "Reventá tus límites");
+  assert.equal(pick?.phrase.text, "Primera de hoy");
+});
+
+test("pickCoachCard: elige al azar entre las frases activas no mostradas", () => {
+  const input = after();
+  const ids = [0, 0.3, 0.6, 0.99].map(
+    (r) => pickCoachCard({ input, level: "normal", phrases, state: EMPTY_COACH_CARDS_STATE, random: () => r })?.phrase.id
+  );
+  assert.deepEqual(ids, ["a1", "a2", "a3", "a4"]);
+  const state = { ...EMPTY_COACH_CARDS_STATE, phraseIds: ["a1", "a3"] };
+  const left = [0, 0.99].map(
+    (r) => pickCoachCard({ input, level: "normal", phrases, state, random: () => r })?.phrase.id
+  );
+  assert.deepEqual(left, ["a2", "a4"]);
 });

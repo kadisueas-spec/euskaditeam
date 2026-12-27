@@ -36,12 +36,19 @@ export async function getMyCoachCardsConfig(): Promise<CoachCardsConfig | null> 
   const level = isCoachCardLevel(client.coach_card_level) ? client.coach_card_level : "normal";
   if (level === "off") return { level, phrases: [] };
 
-  const { data: rows, error: phrasesError } = await supabase
-    .from("coach_phrases")
-    .select("id, situation, level, text")
-    .eq("coach_id", client.coach_id)
-    .eq("is_active", true)
-    .returns<{ id: string; situation: string; level: string; text: string }[]>();
+  type PhraseRow = { id: string; situation: string; level: string; text: string; title?: string | null };
+  const readPhrases = (columns: string) =>
+    supabase
+      .from("coach_phrases")
+      .select(columns)
+      .eq("coach_id", client.coach_id as string)
+      .eq("is_active", true)
+      .returns<PhraseRow[]>();
+
+  // Con título (migración 20261227b). Si la columna todavía no existe, se
+  // leen sin título y la tarjeta muestra solo el texto.
+  let { data: rows, error: phrasesError } = await readPhrases("id, situation, level, title, text");
+  if (phrasesError) ({ data: rows, error: phrasesError } = await readPhrases("id, situation, level, text"));
   if (phrasesError) return null;
 
   return { level, phrases: toCoachPhrases(rows ?? []) };

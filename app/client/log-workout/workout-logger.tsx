@@ -22,6 +22,7 @@ import {
   pickCoachCard,
   recordCoachCardShown,
   type CoachCardInput,
+  type CoachCardSituation,
   type CoachCardsSessionState,
   EMPTY_COACH_CARDS_STATE,
 } from "@/lib/utils/coach-cards";
@@ -336,6 +337,8 @@ export function WorkoutLogger({
   // (no se dibuja) y en localStorage por workoutLogId.
   const [coachCard, setCoachCard] = useState<{
     exerciseId: string;
+    situation: CoachCardSituation;
+    title: string | null;
     text: string;
     advanceOnDismiss: boolean;
   } | null>(null);
@@ -733,7 +736,13 @@ export function WorkoutLogger({
     if (!pick) return false;
     coachCardsRef.current = recordCoachCardShown(coachCardsRef.current, pick, input);
     writeCoachCardsState(workoutLogId, coachCardsRef.current);
-    setCoachCard({ exerciseId, text: pick.phrase.text, advanceOnDismiss });
+    setCoachCard({
+      exerciseId,
+      situation: pick.situation,
+      title: pick.phrase.title,
+      text: pick.phrase.text,
+      advanceOnDismiss,
+    });
     return true;
   }
 
@@ -1423,7 +1432,13 @@ export function WorkoutLogger({
       </div>
 
       {coachCardVisible && coachCard ? (
-        <CoachCard key={`coach-card-${exercise.id}`} text={coachCard.text} onDismiss={dismissCoachCard} />
+        <CoachCard
+          key={`coach-card-${exercise.id}-${coachCard.situation}-${coachCard.text}`}
+          situation={coachCard.situation}
+          title={coachCard.title}
+          text={coachCard.text}
+          onDismiss={dismissCoachCard}
+        />
       ) : (
       <ExerciseDemo
         key={exercise.id}

@@ -26,12 +26,18 @@ export type CoachCardSituation =
 
 export type CoachCardMoment = "before" | "after";
 
+// title: corto y grande ("Subileee"); null en frases sin título — la
+// tarjeta muestra solo el texto.
 export type CoachPhrase = {
   id: string;
   situation: CoachCardSituation;
   level: CoachPhraseLevel;
+  title: string | null;
   text: string;
 };
+
+// Mismo tope que el CHECK de coach_phrases.title.
+export const COACH_PHRASE_TITLE_MAX = 60;
 
 // Topes por sesión: fáciles de cambiar. "Primera serie del entrenamiento"
 // sale siempre (no cuenta contra los topes para decidir si sale).
@@ -175,15 +181,17 @@ const SITUATIONS: CoachCardSituation[] = [
   "reps_below_min",
 ];
 
-// Filas de coach_phrases → frases válidas (descarta lo que no reconoce).
+// Filas de coach_phrases → frases válidas (descarta lo que no reconoce). Un
+// título vacío o ausente queda en null.
 export function toCoachPhrases(
-  rows: { id: string; situation: string; level: string; text: string }[]
+  rows: { id: string; situation: string; level: string; text: string; title?: string | null }[]
 ): CoachPhrase[] {
-  return rows.flatMap((r) =>
-    (SITUATIONS as string[]).includes(r.situation) &&
-    (r.level === "soft" || r.level === "normal" || r.level === "intense") &&
-    r.text.trim() !== ""
-      ? [{ id: r.id, situation: r.situation as CoachCardSituation, level: r.level, text: r.text.trim() }]
-      : []
-  );
+  return rows.flatMap((r) => {
+    if (!(SITUATIONS as string[]).includes(r.situation)) return [];
+    if (r.level !== "soft" && r.level !== "normal" && r.level !== "intense") return [];
+    const text = r.text.trim();
+    if (text === "") return [];
+    const title = r.title?.trim().slice(0, COACH_PHRASE_TITLE_MAX) || null;
+    return [{ id: r.id, situation: r.situation as CoachCardSituation, level: r.level, title, text }];
+  });
 }
