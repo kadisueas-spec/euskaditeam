@@ -16,6 +16,17 @@ import { OnboardingTour } from "@/components/client/onboarding-tour";
 import { workoutTourSteps } from "@/lib/constants/onboarding-tour";
 import { markTourSeen } from "@/app/client/onboarding-actions";
 import { WeeklyCelebration } from "@/components/client/weekly-celebration";
+import { CoachCard } from "@/components/client/coach-card";
+import type { CoachCardsConfig } from "@/lib/supabase/coach-cards";
+import {
+  pickCoachCard,
+  recordCoachCardShown,
+  type CoachCardInput,
+  type CoachCardSituation,
+  type CoachCardsSessionState,
+  EMPTY_COACH_CARDS_STATE,
+} from "@/lib/utils/coach-cards";
+import { readCoachCardsState, writeCoachCardsState } from "@/lib/utils/coach-cards-storage";
 import type { MyRoutineDay } from "@/lib/supabase/client-routine";
 import { savePendingSet } from "@/lib/offline/workout-store";
 import { isNetworkError } from "@/lib/utils/is-network-error";
@@ -199,6 +210,7 @@ export function WorkoutLogger({
   enableOfflineSync = true,
   restTimerPrefs = DEFAULT_REST_TIMER_PREFS,
   workoutTour = null,
+  coachCards = null,
 }: {
   day: MyRoutineDay;
   actions?: WorkoutLoggerActions;
@@ -208,6 +220,9 @@ export function WorkoutLogger({
   // pasa, y solo si todavía no lo vio para su rutina activa. El
   // entrenamiento propio del coach no lo usa.
   workoutTour?: { routineId: string } | null;
+  // Tarjetas del profe (dic-2026): nivel del alumno y frases de su coach.
+  // Solo el cliente lo pasa; Mi Entrenamiento del coach no tiene tarjetas.
+  coachCards?: CoachCardsConfig | null;
 }) {
   const router = useRouter();
   const [initializing, setInitializing] = useState(true);
@@ -315,6 +330,20 @@ export function WorkoutLogger({
     instanceId: string;
   } | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  // Tarjetas del profe (dic-2026): la tarjeta activa ocupa el lugar del
+  // video de SU ejercicio hasta "Ok profe". advanceOnDismiss: salió al
+  // guardar la última serie del ejercicio, así que el pase automático al
+  // siguiente espera al toque. Lo ya mostrado en la sesión vive en un ref
+  // (no se dibuja) y en localStorage por workoutLogId.
+  const [coachCard, setCoachCard] = useState<{
+    exerciseId: string;
+    situation: CoachCardSituation;
+    title: string | null;
+    text: string;
+    advanceOnDismiss: boolean;
+  } | null>(null);
+  const coachCardsRef = useRef<CoachCardsSessionState>(EMPTY_COACH_CARDS_STATE);
+  const [workoutTourDone, setWorkoutTourDone] = useState(false);
 
   // A1: al montar, encontrar (o crear) el entrenamiento en curso en el
   // servidor y reconstruir exactamente dónde había quedado el cliente —
@@ -352,6 +381,7 @@ export function WorkoutLogger({
         }
 
         setWorkoutLogId(workoutResult.workoutLogId);
+        coachCardsRef.current = readCoachCardsState(workoutResult.workoutLogId);
 
         const grouped: Record<string, CommittedSet[]> = Object.fromEntries(
           day.exercises.map((ex) => [ex.id, []])
@@ -657,7 +687,74 @@ export function WorkoutLogger({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise?.id, nextSetNumber, suggestions, lastSetKey]);
 
+  // Tarjetas del profe, ANTES de la serie: primera del entrenamiento o
+  // primera de este ejercicio. Espera a que no haya nada encima (banner de
+  // calentamiento, recorrido de bienvenida) y una pausa corta para que la
+  // pantalla se acomode. Una sola vez por ejercicio y sesión.
+  const setsInSession = day.exercises.reduce((n, ex) => n + (setsByExercise[ex.id]?.length ?? 0), 0);
+  const beforeCardBlocked =
+    !coachCards ||
+    coachCards.level === "off" ||
+    phase !== "logging" ||
+    initializing ||
+    !workoutLogId ||
+    !suggestionsLoaded ||
+    showWarmupBanner ||
+    (!!workoutTour && !workoutTourDone) ||
+    !!coachCard ||
+    !exercise ||
+    currentSets.length > 0;
+  useEffect(() => {
+    if (beforeCardBlocked) return;
+    const timer = setTimeout(() => {
+      showCoachCard(
+        {
+          moment: "before",
+          exerciseId: exercise.id,
+          trackingType: tracking.trackingType,
+          setsInSession,
+          setsInExercise: currentSets.length,
+        },
+        exercise.id,
+        false
+      );
+    }, 400);
+    return () => clearTimeout(timer);
+    // showCoachCard lee coachCardsRef (siempre fresco); el resto está acá.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [beforeCardBlocked, exercise?.id, setsInSession]);
+
+  // Tarjetas del profe: elige (o no) una tarjeta y la registra en la sesión.
+  function showCoachCard(input: CoachCardInput, exerciseId: string, advanceOnDismiss: boolean): boolean {
+    if (!coachCards || !workoutLogId) return false;
+    const pick = pickCoachCard({
+      input,
+      level: coachCards.level,
+      phrases: coachCards.phrases,
+      state: coachCardsRef.current,
+    });
+    if (!pick) return false;
+    coachCardsRef.current = recordCoachCardShown(coachCardsRef.current, pick, input);
+    writeCoachCardsState(workoutLogId, coachCardsRef.current);
+    setCoachCard({
+      exerciseId,
+      situation: pick.situation,
+      title: pick.phrase.title,
+      text: pick.phrase.text,
+      advanceOnDismiss,
+    });
+    return true;
+  }
+
+  function dismissCoachCard() {
+    const advance = coachCard?.advanceOnDismiss ?? false;
+    setCoachCard(null);
+    if (advance) goNext();
+  }
+
   function goNext() {
+    // Cambiar de ejercicio cierra la tarjeta del profe sin tocar "Ok profe".
+    setCoachCard(null);
     if (isLastExercise) {
       setPhase("summary");
     } else {
@@ -667,6 +764,7 @@ export function WorkoutLogger({
 
   function goBackExercise() {
     if (exerciseIndex > 0) {
+      setCoachCard(null);
       setExerciseIndex((i) => i - 1);
     }
   }
@@ -851,9 +949,27 @@ export function WorkoutLogger({
       ],
     }));
 
+    // Tarjetas del profe, DESPUÉS de guardar: más reps que el máximo o
+    // menos que el mínimo (solo peso + reps). Si hubo récord, sale después
+    // del banner del récord (ver coachCardVisible).
+    const isLastSetOfExercise = setNumber >= exercise.sets;
+    const shownAfter = showCoachCard(
+      {
+        moment: "after",
+        trackingType: tracking.trackingType,
+        assisted: !!tracking.assistanceUnit,
+        reps: input.reps,
+        repsMin: exercise.repsMin,
+        repsMax: exercise.repsMax,
+      },
+      exercise.id,
+      isLastSetOfExercise
+    );
+
     // A2: si esta era la última serie programada del ejercicio, pasar al
-    // siguiente en vez de permitir cargar una serie extra.
-    if (setNumber >= exercise.sets) {
+    // siguiente en vez de permitir cargar una serie extra. Con tarjeta del
+    // profe, el pase espera a "Ok profe" (dismissCoachCard).
+    if (isLastSetOfExercise && !shownAfter) {
       goNext();
     }
 
@@ -988,6 +1104,7 @@ export function WorkoutLogger({
       );
       if (idx !== -1) setExerciseIndex(idx);
     }
+    setCoachCard(null);
     setConfirmingFinish(false);
     setPhase("logging");
   }
@@ -1036,6 +1153,10 @@ export function WorkoutLogger({
     />
   ) : null;
   const sessionSummaryRecords = summarizeSessionRecords(sessionRecords);
+  // La tarjeta del profe sale recién cuando terminó el banner de récord, y
+  // solo en el ejercicio para el que se eligió.
+  const coachCardVisible =
+    !!coachCard && !activeRecordCelebration && phase === "logging" && coachCard.exerciseId === exercise?.id;
 
   if (initializing) {
     if (initError) {
@@ -1310,6 +1431,15 @@ export function WorkoutLogger({
         )}
       </div>
 
+      {coachCardVisible && coachCard ? (
+        <CoachCard
+          key={`coach-card-${exercise.id}-${coachCard.situation}-${coachCard.text}`}
+          situation={coachCard.situation}
+          title={coachCard.title}
+          text={coachCard.text}
+          onDismiss={dismissCoachCard}
+        />
+      ) : (
       <ExerciseDemo
         key={exercise.id}
         videoFileUrl={exercise.videoFileUrl}
@@ -1317,6 +1447,7 @@ export function WorkoutLogger({
         videoId={exercise.videoId}
         exerciseName={exercise.exerciseName}
       />
+      )}
 
       {currentSets.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -1632,6 +1763,7 @@ export function WorkoutLogger({
           onStart={() => {
             markTourSeen(workoutTour.routineId, "workout").catch(() => {});
           }}
+          onDone={() => setWorkoutTourDone(true)}
         />
       )}
       {showWarmupBanner && (

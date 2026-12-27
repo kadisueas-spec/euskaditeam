@@ -12,6 +12,8 @@ import { sendPushToClient } from "@/lib/push/send-push";
 import { FEEDBACK_PUSH_TITLES, pickPushCopy } from "@/lib/constants/push-copy";
 import { cancelSubscription } from "@/lib/paypal/subscriptions";
 import { shouldSetAccessActivatedAt } from "@/lib/utils/access-activation";
+import { getAuthUser } from "@/lib/supabase/auth-user";
+import { isCoachCardLevel } from "@/lib/utils/coach-cards";
 
 export type FeedbackFormState = { error: string } | { success: true } | undefined;
 
@@ -347,6 +349,25 @@ export async function setHideWeightInReports(clientId: string, hide: boolean): P
   const supabase = await createClient();
   const { error } = await supabase.from("clients").update({ hide_weight_in_reports: hide }).eq("id", clientId);
   if (error) return { error: "No se pudo guardar." };
+  revalidatePath(`/coach/clients/${clientId}`);
+  return {};
+}
+
+// Tarjetas del profe (dic-2026): nivel por alumno. Solo el coach lo cambia
+// (el trigger guard_coach_card_level de la migración 20261227 lo exige
+// también en la base).
+export async function setCoachCardLevel(clientId: string, level: string): Promise<{ error?: string }> {
+  if (!isCoachCardLevel(level)) return { error: "Nivel inválido." };
+  const authUser = await getAuthUser();
+  if (!authUser) return { error: "No autorizado." };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .update({ coach_card_level: level })
+    .eq("id", clientId)
+    .eq("coach_id", authUser.id)
+    .select("id");
+  if (error || !data || data.length !== 1) return { error: "No se pudo guardar." };
   revalidatePath(`/coach/clients/${clientId}`);
   return {};
 }

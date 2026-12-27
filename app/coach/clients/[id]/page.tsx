@@ -45,6 +45,8 @@ import { DeleteClientButton } from "./delete-client-button";
 import { FeedbackForm } from "./feedback-form";
 import { MonthlyReviewForm } from "./monthly-review-form";
 import { HideWeightToggle } from "./hide-weight-toggle";
+import { CoachCardLevelSelect } from "./coach-card-level-select";
+import { getClientCoachCardLevel } from "@/lib/supabase/coach-cards";
 
 const ACCESS_BADGE: Record<
   ReturnType<typeof getAccessDisplayStatus>,
@@ -89,6 +91,7 @@ export default async function ClientDetailPage({
     routineHistory,
     progressPhotos,
     allClients,
+    coachCardLevel,
   ] = await Promise.all([
     getFeedbackForClient(id),
     getRecentSessionsForSelect(id),
@@ -106,6 +109,7 @@ export default async function ClientDetailPage({
     getRoutineHistoryForClient(id),
     getProgressPhotosForClient(id),
     getClientsForSelect(),
+    getClientCoachCardLevel(id),
   ]);
 
   const metricsByRange: Record<MetricsRange, ClientMetrics> = {
@@ -353,6 +357,7 @@ export default async function ClientDetailPage({
                   <p>Objetivo: {client.goal ?? "-"}</p>
                   <p>Experiencia: {client.trainingExperience ?? "-"}</p>
                   <HideWeightToggle clientId={id} initial={client.hideWeightInReports} />
+                  {coachCardLevel && <CoachCardLevelSelect clientId={id} initial={coachCardLevel} />}
                   {client.notesCoach && (
                     <p className="mt-2 border-t border-[#1e1e1e] pt-3 whitespace-pre-line text-[#f5f5f5]">
                       {client.notesCoach}
