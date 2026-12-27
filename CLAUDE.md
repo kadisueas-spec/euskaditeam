@@ -1408,6 +1408,39 @@ momento, no una galería genérica.
       en caché; si el ejercicio ya tiene ese video lo saltea. Credenciales
       solo por variables de entorno.
 
+75. Tarjetas del profe (dic-2026, migración `20261227_coach_cards.sql`:
+    tabla `coach_phrases` + `clients.coach_card_level`). Frases del coach en
+    Entrenar, en el lugar del video (misma caja de 220 px,
+    `components/client/coach-card.tsx`), hasta que el alumno toca "Ok
+    profe"; cambiar de ejercicio la cierra sola.
+    - Situaciones: ANTES de la serie, primera del entrenamiento (gana) o
+      primera de cada ejercicio (solo ejercicios con reps); DESPUÉS de
+      guardarla, más reps que `reps_max` o menos que `reps_min` (solo peso +
+      reps, sin asistidos). Las series de aproximación no se registran, así
+      que quedan afuera solas.
+    - Lógica pura en `lib/utils/coach-cards.ts` (`pickCoachCard`, con
+      tests): nivel apagado → nada; nivel sin frase → la de normal; sin
+      frase → nada (la situación 4 arrancó sin frase a propósito); nunca
+      repite una frase en la sesión; topes `COACH_CARDS_MAX_PER_SESSION` (6),
+      `_BEFORE` (3), `_AFTER` (3) — la primera serie del entrenamiento sale
+      siempre. Lo mostrado se guarda por `workoutLogId` en localStorage
+      (`coach-cards-storage.ts`).
+    - Con récord en la misma serie, primero el banner del récord y después
+      la tarjeta. En la última serie del ejercicio, el pase automático al
+      siguiente espera a "Ok profe". La de "antes" espera al banner de
+      calentamiento y al recorrido.
+    - Lectura: `lib/supabase/coach-cards.ts` (devuelve null si falta la
+      migración: la función se apaga sola). Frases leídas en el servidor con
+      la rutina, así funcionan offline. Mi Entrenamiento del coach no tiene
+      tarjetas.
+    - Nivel (apagado/suave/normal/intenso, default normal): selector en la
+      ficha del alumno → Datos y notas (`setCoachCardLevel`). Solo el coach:
+      la policy "Client can update own stripe fields" deja al alumno
+      actualizar cualquier columna de su fila, por eso el trigger
+      `guard_coach_card_level` rechaza el cambio si no lo hace su coach.
+    - Pendiente: frases de apoyo (menos reps), variantes suave/intenso y
+      editor de frases en el panel.
+
 ## Convenciones de código
 - Siempre usar TypeScript estricto (no `any`)
 - Server Components por defecto, Client Components solo cuando necesario (`'use client'`)

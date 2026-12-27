@@ -5,6 +5,7 @@ import {
   getMyActiveRoutine,
 } from "@/lib/supabase/client-routine";
 import { getCurrentClientRecord } from "@/lib/supabase/client-profile";
+import { getMyCoachCardsConfig } from "@/lib/supabase/coach-cards";
 import { WorkoutLogger } from "./workout-logger";
 
 // Push de fin de descanso (oct-2026): scheduleRestEndPush espera hasta el
@@ -69,7 +70,7 @@ export default async function LogWorkoutPage({
     );
   }
 
-  const client = await getCurrentClientRecord();
+  const [client, coachCards] = await Promise.all([getCurrentClientRecord(), getMyCoachCardsConfig()]);
   const restTimerPrefs = client
     ? {
         enabled: client.restTimerEnabled,
@@ -83,6 +84,7 @@ export default async function LogWorkoutPage({
       day={day}
       restTimerPrefs={restTimerPrefs}
       workoutTour={routine && !routine.tourWorkoutSeenAt ? { routineId: routine.id } : null}
+      coachCards={coachCards}
     />
   );
 }
