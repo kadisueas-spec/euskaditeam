@@ -32,5 +32,23 @@
       { "archivo": "hip-thrust.mp4",                           "ejercicios": ["4f8146b8-3b12-414f-b607-1ee5e5dae1bb", "8a1bbd1b-9a8b-484e-9dc6-e3c5a4636f12"] },
       { "archivo": "sentadilla-hack.mp4",                      "ejercicios": ["3c0ed208-440e-45c6-9c31-df67e6fac7f8"] }
     ]
+  },
+  "tanda-3": {
+    "carpeta": "C:/Users/Luis/Desktop/videos-tanda-3",
+    "videos": [
+      { "archivo": "tanda3-5629.mp4", "ejercicios": ["9c262aeb-ece9-43c6-b3b2-e0c3ffea90d4"] },
+      { "archivo": "tanda3-5630.mp4", "ejercicios": ["0ec4cec0-8908-4740-99b9-0d474665bd74", "2c07ea03-b261-4def-85a4-f96afa1e2bd4", "48144281-cff4-450b-a020-cab3c180127b", "15018e48-04f1-45f8-b3a9-e39bfd5643e4"] },
+      { "archivo": "tanda3-5632.mp4", "ejercicios": ["93e68826-0307-4f21-af4f-e3272108efa8", "ae63838b-4d42-4d1c-adfd-069ca021a1f2"] },
+      { "archivo": "tanda3-5633.mp4", "ejercicios": ["82f7a3e1-a1cf-438a-b7bd-dc4529d71e18", "bfd80a79-f288-4ca0-9f10-242d7affc6fd"] },
+      { "archivo": "tanda3-5636.mp4", "ejercicios": ["1f7c2d32-4871-4791-9afc-c1ca3b6e44d3", "0eba1e24-3640-47f7-9087-e4a6c6c5783f"] },
+      { "archivo": "tanda3-5638.mp4", "ejercicios": ["cf687f21-1dbf-427c-8bb5-9e1b2dea7a75"] },
+      { "archivo": "tanda3-5639.mp4", "ejercicios": ["ac361886-0286-4bb8-93d2-f5bb6ebeff82"] },
+      { "archivo": "tanda3-5642.mp4", "ejercicios": ["40c13d49-b275-4362-8f22-bbaf36ed7fea"] },
+      { "archivo": "tanda3-5644.mp4", "ejercicios": ["5f36a012-2726-427d-abef-50e810d52e09"] },
+      { "archivo": "tanda3-5646.mp4", "ejercicios": ["9093adfc-d54a-4eee-8ad4-0e058b2186b2"] },
+      { "archivo": "tanda3-5647.mp4", "ejercicios": ["b9009090-d1fa-4b87-bf24-f22535b420ce"] },
+      { "archivo": "tanda3-5652.mp4", "ejercicios": ["36b58526-d840-4f0d-a6a0-ee9e3af6deee"] },
+      { "archivo": "tanda3-5653.mp4", "ejercicios": ["cb4165de-74fc-4d73-9385-34b8d4464a97"] }
+    ]
   }
 }
