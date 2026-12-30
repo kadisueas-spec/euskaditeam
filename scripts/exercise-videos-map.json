@@ -50,5 +50,18 @@
       { "archivo": "tanda3-5652.mp4", "ejercicios": ["36b58526-d840-4f0d-a6a0-ee9e3af6deee"] },
       { "archivo": "tanda3-5653.mp4", "ejercicios": ["cb4165de-74fc-4d73-9385-34b8d4464a97"] }
     ]
+  },
+  "tanda-4": {
+    "carpeta": "C:/Users/Luis/Desktop/videos-tanda-4",
+    "videos": [
+      { "archivo": "tanda4-5770.mp4", "ejercicios": ["4ab774c8-745d-405a-960b-69d32e0164e8"] },
+      { "archivo": "tanda4-5771.mp4", "ejercicios": ["5804ea83-0957-48da-8ef4-6ec2b34735b3"] },
+      { "archivo": "tanda4-5772.mp4", "ejercicios": ["57ee51c0-2917-4bb8-9ecb-2e4f763034ab"] },
+      { "archivo": "tanda4-5776.mp4", "ejercicios": ["5f6c928d-e751-4930-90f7-af834c786098"] },
+      { "archivo": "tanda4-5779.mp4", "ejercicios": ["06148266-ef36-48fc-8a98-3e8bc938a8e3"] },
+      { "archivo": "tanda4-5780.mp4", "ejercicios": ["99eab9b3-3d7c-4580-9ec6-b7424ba7630d"] },
+      { "archivo": "tanda4-5781.mp4", "ejercicios": ["349d7021-7091-4fa2-a194-e06b1873ac42"] },
+      { "archivo": "tanda4-5783.mp4", "ejercicios": ["3c3a2bfe-9420-42df-bc35-c5f6c7d0fd1c"] }
+    ]
   }
 }
