@@ -64,5 +64,11 @@
       { "archivo": "tanda4-5783.mp4", "ejercicios": ["3c3a2bfe-9420-42df-bc35-c5f6c7d0fd1c"] },
       { "archivo": "tanda4-5785.mp4", "ejercicios": ["349d7021-7091-4fa2-a194-e06b1873ac42"] }
     ]
+  },
+  "tanda-5": {
+    "carpeta": "C:/Users/Luis/Desktop/videos-tanda-5",
+    "videos": [
+      { "archivo": "tanda5-5786.mp4", "ejercicios": ["ab7d3eee-59cf-4bd8-9b8e-3a69b8001c5c"] }
+    ]
   }
 }
